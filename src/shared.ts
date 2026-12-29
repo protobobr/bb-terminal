@@ -1,5 +1,6 @@
 // What: glue shared by the sidebar and the page — the panel route, subPath
 // parsing, and the hook that binds the store to this plugin's SDK.
+import { useEffect, useState } from "react";
 import { useRealtime, useRpc, useSdk } from "@get-bb/plugin-sdk/app";
 import type { rpcContract } from "../server";
 import { applyRemoteCwd, bind } from "./store";
@@ -25,4 +26,19 @@ export function useBindStore(): void {
   bind(sdk, rpc);
   // WHY: matches server.ts CWD_CHANGED; importing it would pull server code in.
   useRealtime("cwd-changed", applyRemoteCwd);
+}
+
+/** Current epoch ms, refreshed once a minute and on window focus. */
+export function useNowMinute(): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    const id = window.setInterval(tick, 60_000);
+    window.addEventListener("focus", tick);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener("focus", tick);
+    };
+  }, []);
+  return now;
 }

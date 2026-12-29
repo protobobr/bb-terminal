@@ -5,14 +5,17 @@ Shells on every machine connected to your bb server, without SSH. A
 projects, and their open shells the way it lists threads. Pick one, and it
 fills the main area the way a conversation does.
 
-- **Sidebar:** machines (with their connection state) as groups, and under
-  each, its shells as rows: folder name plus the full path. **+** on a
-  machine opens a new shell in its home folder; **×** on a row closes it
-  (with a confirmation if the shell has been used).
+- **Sidebar:** collapsible machine section headers (offline machines start
+  collapsed) with flush shell cards showing live status (`Running` / `Idle`),
+  age, folder name, path, and start time. **+** on a machine opens a new shell
+  in its home folder; **×** on a row closes it (with a confirmation if the
+  shell has been used).
 - **Main area:** the selected shell, live. Its scrollback comes back when
   you reopen it, from any device.
-- **All machines:** an overview with a folder field per machine to start a
-  shell somewhere specific.
+- **All machines:** machine cards with one-click **New**, an optional folder
+  drawer for starting somewhere specific, and each machine's open shells
+  nested directly underneath in a one-tap tree (especially handy on mobile
+  where the sidebar is hidden).
 - The header and the row follow the shell's current folder when the shell
   reports it (OSC 7). fish does this by default; for bash or zsh, add an
   OSC 7 prompt hook.
@@ -41,6 +44,7 @@ daemon) appear; anything else still needs SSH.
 | xterm.js view | `src/XtermView.tsx` |
 | Live stream | `src/terminal-socket.ts` |
 | Shared machine/terminal list | `src/store.ts` |
+| Time and status formatting | `src/time.ts` |
 | Last-known folder per shell | `server.ts` (plugin kv) |
 
 Creating, listing, restarting and closing shells use the public Plugin SDK

@@ -22,6 +22,7 @@ import { useBbNavigate } from "@get-bb/plugin-sdk/app";
 import { parseOsc7 } from "./paths";
 import { bytesToBase64, TerminalSocket, type ConnectionState } from "./terminal-socket";
 import { rememberSize, reportCwd } from "./store";
+import { attachTouchScroll } from "./touch-scroll";
 
 const FALLBACK_FONT =
   '"JetBrainsMono Nerd Font Mono", "MesloLGS NF", "Symbols Nerd Font Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace';
@@ -158,11 +159,18 @@ export function XtermView({
     socket.start();
     term.focus();
 
+    const disposeTouchScroll = attachTouchScroll(
+      element,
+      () => (term.element?.clientHeight || element.clientHeight) / Math.max(1, term.rows),
+      (lines) => term.scrollLines(lines),
+    );
+
     const onVisibility = () => socket.setVisible(document.visibilityState === "visible");
     document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
+      disposeTouchScroll();
       cancelAnimationFrame(frame);
       observer.disconnect();
       osc7.dispose();
@@ -175,8 +183,8 @@ export function XtermView({
   }, [terminalId]);
 
   return (
-    <div className="relative h-full min-h-0 w-full bg-background">
-      <div ref={host} className="absolute inset-0 px-3 py-2" />
+    <div className="relative h-full min-h-0 w-full overscroll-contain bg-background">
+      <div ref={host} className="absolute inset-0 touch-pan-x px-3 py-2" />
       {connection === "reconnecting" ? (
         <div
           role="status"
